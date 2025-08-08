@@ -1,0 +1,744 @@
+<head><!
+  <meta charset="UTF-8">
+  <title>Recipe Suggester</title>
+  <style>
+    body {// app.js
+
+const express = require('express');
+const app = express();
+
+// Serve static HTML via root route
+app.get('/', (req, res) => {
+  res.send(`
+    <!DOCTYPE html>
+    <html lang="en">
+    <head>
+      <meta charset="UTF-8">
+      <title>Recipe Suggestion App</title>
+      <style>
+        body {
+          font-family: Arial, sans-serif;
+          padding: 40px;
+          max-width: 600px;
+          margin: auto;
+        }
+        input, button {
+          padding: 10px;
+          margin-top: 10px;
+          width: 100%;
+          font-size: 1rem;
+        }
+        button {
+          cursor: pointer;
+          background-color: #28a745;
+          color: white;
+          border: none;
+        }
+        #recipes {
+          margin-top: 20px;
+        }
+      </style>
+    </head>
+    <body>
+      <h1>🍽️ Recipe Suggestion App</h1>
+      <p>Enter available ingredients (comma-separated):</p>
+      <input type="text" id="ingredients" placeholder="e.g., tomato, cheese, bread" />
+      <button onclick="getRecipes()">Suggest Recipes</button>
+
+      <div id="recipes"></div>
+
+      <script>
+        async function getRecipes() {
+          const input = document.getElementById('ingredients').value;
+          const response = await fetch('/suggest', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ ingredients: input })
+          });
+
+          const data = await response.json();
+          const recipeDiv = document.getElementById('recipes');
+          recipeDiv.innerHTML = '';
+
+          if (data.recipes.length > 0) {
+            const ul = document.createElement('ul');
+            data.recipes.forEach(recipe => {
+              const li = document.createElement('li');
+              li.textContent = recipe;
+              ul.appendChild(li);
+            });
+            recipeDiv.appendChild(ul);
+          } else {
+            recipeDiv.textContent = '❌ No matching recipes found.';
+          }
+        }
+      </script>
+    </body>
+    </html>
+  `);
+});
+
+app.use(express.json());
+
+// Hardcoded recipe list
+const recipes = [
+  { name: 'Grilled Cheese Sandwich', ingredients: ['bread', 'cheese', 'butter'] },
+  { name: 'Tomato Soup', ingredients: ['tomato', 'salt', 'pepper'] },
+  { name: 'Pasta Salad', ingredients: ['pasta', 'tomato', 'cheese', 'olive oil'] },
+  { name: 'Omelette', ingredients: ['egg', 'cheese', 'onion'] },
+  { name: 'Bruschetta', ingredients: ['bread', 'tomato', 'basil', 'olive oil'] }
+];
+
+// Recipe suggestion logic
+app.post('/suggest', (req, res) => {
+  const userIngredients = req.body.ingredients
+    .toLowerCase()
+    .split(',')
+    .map(i => i.trim());
+
+  const matched = recipes.filter(recipe =>
+    recipe.ingredients.every(ing => userIngredients.includes(ing))
+  );
+
+  res.json({ recipes: matched.map(r => r.name) });
+});
+
+// Start server
+const PORT = 3000;
+app.listen(PORT, () => {
+  console.log(`🚀 Server running at http://localhost:${PORT}`);
+});
+// app.js
+
+const express = require('express');
+const app = express();
+
+// Serve static HTML via root route
+app.get('/', (req, res) => {
+  res.send(`
+    <!DOCTYPE html>
+    <html lang="en">
+    <head>
+      <meta charset="UTF-8">
+      <title>Recipe Suggestion App</title>
+      <style>
+        body {
+          font-family: Arial, sans-serif;
+          padding: 40px;
+          max-width: 600px;
+          margin: auto;
+        }
+        input, button {
+          padding: 10px;
+          margin-top: 10px;
+          width: 100%;
+          font-size: 1rem;
+        }
+        button {
+          cursor: pointer;
+          background-color: #28a745;
+          color: white;
+          border: none;
+        }
+        #recipes {
+          margin-top: 20px;
+        }
+      </style>
+    </head>
+    <body>
+      <h1>🍽️ Recipe Suggestion App</h1>
+      <p>Enter available ingredients (comma-separated):</p>
+      <input type="text" id="ingredients" placeholder="e.g., tomato, cheese, bread" />
+      <button onclick="getRecipes()">Suggest Recipes</button>
+
+      <div id="recipes"></div>
+
+      <script>
+        async function getRecipes() {
+          const input = document.getElementById('ingredients').value;
+          const response = await fetch('/suggest', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ ingredients: input })
+          });
+
+          const data = await response.json();
+          const recipeDiv = document.getElementById('recipes');
+          recipeDiv.innerHTML = '';
+
+          if (data.recipes.length > 0) {
+            const ul = document.createElement('ul');
+            data.recipes.forEach(recipe => {
+              const li = document.createElement('li');
+              li.textContent = recipe;
+              ul.appendChild(li);
+            });
+            recipeDiv.appendChild(ul);
+          } else {
+            recipeDiv.textContent = '❌ No matching recipes found.';
+          }
+        }
+      </script>
+    </body>
+    </html>
+  `);
+});
+
+app.use(express.json());
+
+// Hardcoded recipe list
+const recipes = [
+  { name: 'Grilled Cheese Sandwich', ingredients: ['bread', 'cheese', 'butter'] },
+  { name: 'Tomato Soup', ingredients: ['tomato', 'salt', 'pepper'] },
+  { name: 'Pasta Salad', ingredients: ['pasta', 'tomato', 'cheese', 'olive oil'] },
+  { name: 'Omelette', ingredients: ['egg', 'cheese', 'onion'] },
+  { name: 'Bruschetta', ingredients: ['bread', 'tomato', 'basil', 'olive oil'] }
+];
+
+// Recipe suggestion logic
+app.post('/suggest', (req, res) => {
+  const userIngredients = req.body.ingredients
+    .toLowerCase()
+    .split(',')
+    .map(i => i.trim());
+
+  const matched = recipes.filter(recipe =>
+    recipe.ingredients.every(ing => userIngredients.includes(ing))
+  );
+
+  res.json({ recipes: matched.map(r => r.name) });
+});
+
+// Start server
+const PORT = 3000;
+app.listen(PORT, () => {
+  console.log(`🚀 Server running at http://localhost:${PORT}`);
+});
+// app.js
+
+const express = require('express');
+const app = express();
+
+// Serve static HTML via root route
+app.get('/', (req, res) => {
+  res.send(`
+    <!DOCTYPE html>
+    <html lang="en">
+    <head>
+      <meta charset="UTF-8">
+      <title>Recipe Suggestion App</title>
+      <style>
+        body {
+          font-family: Arial, sans-serif;
+          padding: 40px;
+          max-width: 600px;
+          margin: auto;
+        }
+        input, button {
+          padding: 10px;
+          margin-top: 10px;
+          width: 100%;
+          font-size: 1rem;
+        }
+        button {
+          cursor: pointer;
+          background-color: #28a745;
+          color: white;
+          border: none;
+        }
+        #recipes {
+          margin-top: 20px;
+        }
+      </style>
+    </head>
+    <body>
+      <h1>🍽️ Recipe Suggestion App</h1>
+      <p>Enter available ingredients (comma-separated):</p>
+      <input type="text" id="ingredients" placeholder="e.g., tomato, cheese, bread" />
+      <button onclick="getRecipes()">Suggest Recipes</button>
+
+      <div id="recipes"></div>
+
+      <script>
+        async function getRecipes() {
+          const input = document.getElementById('ingredients').value;
+          const response = await fetch('/suggest', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ ingredients: input })
+          });
+
+          const data = await response.json();
+          const recipeDiv = document.getElementById('recipes');
+          recipeDiv.innerHTML = '';
+
+          if (data.recipes.length > 0) {
+            const ul = document.createElement('ul');
+            data.recipes.forEach(recipe => {
+              const li = document.createElement('li');
+              li.textContent = recipe;
+              ul.appendChild(li);
+            });
+            recipeDiv.appendChild(ul);
+          } else {
+            recipeDiv.textContent = '❌ No matching recipes found.';
+          }
+        }
+      </script>
+    </body>
+    </html>
+  `);
+});
+
+app.use(express.json());
+
+// Hardcoded recipe list
+const recipes = [
+  { name: 'Grilled Cheese Sandwich', ingredients: ['bread', 'cheese', 'butter'] },
+  { name: 'Tomato Soup', ingredients: ['tomato', 'salt', 'pepper'] },
+  { name: 'Pasta Salad', ingredients: ['pasta', 'tomato', 'cheese', 'olive oil'] },
+  { name: 'Omelette', ingredients: ['egg', 'cheese', 'onion'] },
+  { name: 'Bruschetta', ingredients: ['bread', 'tomato', 'basil', 'olive oil'] }
+];
+
+// Recipe suggestion logic
+app.post('/suggest', (req, res) => {
+  const userIngredients = req.body.ingredients
+    .toLowerCase()
+    .split(',')
+    .map(i => i.trim());
+
+  const matched = recipes.filter(recipe =>
+    recipe.ingredients.every(ing => userIngredients.includes(ing))
+  );
+
+  res.json({ recipes: matched.map(r => r.name) });
+});
+
+// Start server
+const PORT = 3000;
+app.listen(PORT, () => {
+  console.log(`🚀 Server running at http://localhost:${PORT}`);
+});
+// app.js
+
+const express = require('express');
+const app = express();
+
+// Serve static HTML via root route
+app.get('/', (req, res) => {
+  res.send(`
+    <!DOCTYPE html>
+    <html lang="en">
+    <head>
+      <meta charset="UTF-8">
+      <title>Recipe Suggestion App</title>
+      <style>
+        body {
+          font-family: Arial, sans-serif;
+          padding: 40px;
+          max-width: 600px;
+          margin: auto;
+        }
+        input, button {
+          padding: 10px;
+          margin-top: 10px;
+          width: 100%;
+          font-size: 1rem;
+        }
+        button {
+          cursor: pointer;
+          background-color: #28a745;
+          color: white;
+          border: none;
+        }
+        #recipes {
+          margin-top: 20px;
+        }
+      </style>
+    </head>
+    <body>
+      <h1>🍽️ Recipe Suggestion App</h1>
+      <p>Enter available ingredients (comma-separated):</p>
+      <input type="text" id="ingredients" placeholder="e.g., tomato, cheese, bread" />
+      <button onclick="getRecipes()">Suggest Recipes</button>
+
+      <div id="recipes"></div>
+
+      <script>
+        async function getRecipes() {
+          const input = document.getElementById('ingredients').value;
+          const response = await fetch('/suggest', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ ingredients: input })
+          });
+
+          const data = await response.json();
+          const recipeDiv = document.getElementById('recipes');
+          recipeDiv.innerHTML = '';
+
+          if (data.recipes.length > 0) {
+            const ul = document.createElement('ul');
+            data.recipes.forEach(recipe => {
+              const li = document.createElement('li');
+              li.textContent = recipe;
+              ul.appendChild(li);
+            });
+            recipeDiv.appendChild(ul);
+          } else {
+            recipeDiv.textContent = '❌ No matching recipes found.';
+          }
+        }
+      </script>
+    </body>
+    </html>
+  `);
+});
+
+app.use(express.json());
+
+// Hardcoded recipe list
+const recipes = [
+  { name: 'Grilled Cheese Sandwich', ingredients: ['bread', 'cheese', 'butter'] },
+  { name: 'Tomato Soup', ingredients: ['tomato', 'salt', 'pepper'] },
+  { name: 'Pasta Salad', ingredients: ['pasta', 'tomato', 'cheese', 'olive oil'] },
+  { name: 'Omelette', ingredients: ['egg', 'cheese', 'onion'] },
+  { name: 'Bruschetta', ingredients: ['bread', 'tomato', 'basil', 'olive oil'] }
+];
+
+// Recipe suggestion logic
+app.post('/suggest', (req, res) => {
+  const userIngredients = req.body.ingredients
+    .toLowerCase()
+    .split(',')
+    .map(i => i.trim());
+
+  const matched = recipes.filter(recipe =>
+    recipe.ingredients.every(ing => userIngredients.includes(ing))
+  );
+
+  res.json({ recipes: matched.map(r => r.name) });
+});
+
+// Start server
+const PORT = 3000;
+app.listen(PORT, () => {
+  console.log(`🚀 Server running at http://localhost:${PORT}`);
+});
+// app.js
+
+const express = require('express');
+const app = express();
+
+// Serve static HTML via root route
+app.get('/', (req, res) => {
+  res.send(`
+    <!DOCTYPE html>
+    <html lang="en">
+    <head>
+      <meta charset="UTF-8">
+      <title>Recipe Suggestion App</title>
+      <style>
+        body {
+          font-family: Arial, sans-serif;
+          padding: 40px;
+          max-width: 600px;
+          margin: auto;
+        }
+        input, button {
+          padding: 10px;
+          margin-top: 10px;
+          width: 100%;
+          font-size: 1rem;
+        }
+        button {
+          cursor: pointer;
+          background-color: #28a745;
+          color: white;
+          border: none;
+        }
+        #recipes {
+          margin-top: 20px;
+        }
+      </style>
+    </head>
+    <body>
+      <h1>🍽️ Recipe Suggestion App</h1>
+      <p>Enter available ingredients (comma-separated):</p>
+      <input type="text" id="ingredients" placeholder="e.g., tomato, cheese, bread" />
+      <button onclick="getRecipes()">Suggest Recipes</button>
+
+      <div id="recipes"></div>
+
+      <script>
+        async function getRecipes() {
+          const input = document.getElementById('ingredients').value;
+          const response = await fetch('/suggest', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ ingredients: input })
+          });
+
+          const data = await response.json();
+          const recipeDiv = document.getElementById('recipes');
+          recipeDiv.innerHTML = '';
+
+          if (data.recipes.length > 0) {
+            const ul = document.createElement('ul');
+            data.recipes.forEach(recipe => {
+              const li = document.createElement('li');
+              li.textContent = recipe;
+              ul.appendChild(li);
+            });
+            recipeDiv.appendChild(ul);
+          } else {
+            recipeDiv.textContent = '❌ No matching recipes found.';
+          }
+        }
+      </script>
+    </body>
+    </html>
+  `);
+});
+
+app.use(express.json());
+
+// Hardcoded recipe list
+const recipes = [
+  { name: 'Grilled Cheese Sandwich', ingredients: ['bread', 'cheese', 'butter'] },
+  { name: 'Tomato Soup', ingredients: ['tomato', 'salt', 'pepper'] },
+  { name: 'Pasta Salad', ingredients: ['pasta', 'tomato', 'cheese', 'olive oil'] },
+  { name: 'Omelette', ingredients: ['egg', 'cheese', 'onion'] },
+  { name: 'Bruschetta', ingredients: ['bread', 'tomato', 'basil', 'olive oil'] }
+];
+
+// Recipe suggestion logic
+app.post('/suggest', (req, res) => {
+  const userIngredients = req.body.ingredients
+    .toLowerCase()
+    .split(',')
+    .map(i => i.trim());
+
+  const matched = recipes.filter(recipe =>
+    recipe.ingredients.every(ing => userIngredients.includes(ing))
+  );
+
+  res.json({ recipes: matched.map(r => r.name) });
+});
+
+// Start server
+const PORT = 3000;
+app.listen(PORT, () => {
+  console.log(`🚀 Server running at http://localhost:${PORT}`);
+});
+// app.js
+
+const express = require('express');
+const app = express();
+
+// Serve static HTML via root route
+app.get('/', (req, res) => {
+  res.send(`
+    <!DOCTYPE html>
+    <html lang="en">
+    <head>
+      <meta charset="UTF-8">
+      <title>Recipe Suggestion App</title>
+      <style>
+        body {
+          font-family: Arial, sans-serif;
+          padding: 40px;
+          max-width: 600px;
+          margin: auto;
+        }
+        input, button {
+          padding: 10px;
+          margin-top: 10px;
+          width: 100%;
+          font-size: 1rem;
+        }
+        button {
+          cursor: pointer;
+          background-color: #28a745;
+          color: white;
+          border: none;
+        }
+        #recipes {
+          margin-top: 20px;
+        }
+      </style>
+    </head>
+    <body>
+      <h1>🍽️ Recipe Suggestion App</h1>
+      <p>Enter available ingredients (comma-separated):</p>
+      <input type="text" id="ingredients" placeholder="e.g., tomato, cheese, bread" />
+      <button onclick="getRecipes()">Suggest Recipes</button>
+
+      <div id="recipes"></div>
+
+      <script>
+        async function getRecipes() {
+          const input = document.getElementById('ingredients').value;
+          const response = await fetch('/suggest', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ ingredients: input })
+          });
+
+          const data = await response.json();
+          const recipeDiv = document.getElementById('recipes');
+          recipeDiv.innerHTML = '';
+
+          if (data.recipes.length > 0) {
+            const ul = document.createElement('ul');
+            data.recipes.forEach(recipe => {
+              const li = document.createElement('li');
+              li.textContent = recipe;
+              ul.appendChild(li);
+            });
+            recipeDiv.appendChild(ul);
+          } else {
+            recipeDiv.textContent = '❌ No matching recipes found.';
+          }
+        }
+      </script>
+    </body>
+    </html>
+  `);
+});
+
+app.use(express.json());
+
+// Hardcoded recipe list
+const recipes = [
+  { name: 'Grilled Cheese Sandwich', ingredients: ['bread', 'cheese', 'butter'] },
+  { name: 'Tomato Soup', ingredients: ['tomato', 'salt', 'pepper'] },
+  { name: 'Pasta Salad', ingredients: ['pasta', 'tomato', 'cheese', 'olive oil'] },
+  { name: 'Omelette', ingredients: ['egg', 'cheese', 'onion'] },
+  { name: 'Bruschetta', ingredients: ['bread', 'tomato', 'basil', 'olive oil'] }
+];
+
+// Recipe suggestion logic
+app.post('/suggest', (req, res) => {
+  const userIngredients = req.body.ingredients
+    .toLowerCase()
+    .split(',')
+    .map(i => i.trim());
+
+  const matched = recipes.filter(recipe =>
+    recipe.ingredients.every(ing => userIngredients.includes(ing))
+  );
+
+  res.json({ recipes: matched.map(r => r.name) });
+});
+
+// Start server
+const PORT = 3000;
+app.listen(PORT, () => {
+  console.log(`🚀 Server running at http://localhost:${PORT}`);
+});
+
+      font-<html lang="en">
+family: Arial, sans-serif;
+      margin: 40px;
+      background-color: #f7f7f7;
+    }
+
+    h2 {
+      color: #333;
+    }
+
+    input, button {
+      padding: 10px;
+      font-size: 16px;
+      width: 100%;
+      margin-top: 10px;
+      box-sizing: border-box;
+    }
+
+    button {
+      background-color: #4CAF50;
+      color: white;
+      border: none;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background-color: #45a049;
+    }
+
+    .results {
+      margin-top: 20px;
+      padding: 15px;
+      background-color: white;
+      border: 1px solid #ddd;
+    }
+
+    .recipe {
+      margin-bottom: 10px;
+    }
+  </style>
+</head>
+<body>
+
+  <h2>Recipe Suggester</h2>
+
+  <label for="ingredients">Enter ingredients (comma separated):</label>
+  <input type="text" id="ingredients" placeholder="e.g. egg, bread, cheese, tomato">
+  <button id="suggestBtn">Suggest Recipes</button>
+
+  <div class="results" id="results"></div>
+
+  <script>
+    const recipes = {
+      "Pasta Salad": ["pasta", "tomato", "olive oil", "salt", "pepper", "cucumber"],
+      "Omelette": ["egg", "milk", "salt", "pepper", "butter"],
+      "Grilled Cheese Sandwich": ["bread", "cheese", "butter"],
+      "Fruit Smoothie": ["banana", "milk", "honey"],
+      "Tomato Soup": ["tomato", "salt", "pepper", "onion", "garlic"],
+      "Avocado Toast": ["bread", "avocado", "salt", "pepper", "lemon"]
+    };
+
+    function suggestRecipes() {
+      const input = document.getElementById("ingredients").value.toLowerCase();
+      const userIngredients = input.split(',').map(item => item.trim());
+      const resultsDiv = document.getElementById("results");
+      resultsDiv.innerHTML = "";
+
+      let exactMatches = [];
+      let partialMatches = [];
+
+      for (const [recipe, ingredients] of Object.entries(recipes)) {
+        const missing = ingredients.filter(ing => !userIngredients.includes(ing));
+        const common = ingredients.filter(ing => userIngredients.includes(ing));
+
+        if (missing.length === 0) {
+          exactMatches.push(recipe);
+        } else if (common.length > 0) {
+          partialMatches.push({ recipe, commonCount: common.length, total: ingredients.length });
+        }
+      }
+
+      if (exactMatches.length > 0) {
+        resultsDiv.innerHTML += "<h3>✅ You can make:</h3>";
+        exactMatches.forEach(recipe => {
+          resultsDiv.innerHTML += `<div class="recipe">- ${recipe}</div>`;
+        });
+      } else {
+        resultsDiv.innerHTML += "<h3>❌ No exact matches. Partial matches:</h3>";
+        partialMatches.sort((a, b) => b.commonCount - a.commonCount);
+        partialMatches.forEach(({ recipe, commonCount, total }) => {
+          resultsDiv.innerHTML += `<div class="recipe">- ${recipe} (${commonCount}/${total} ingredients)</div>`;
+        });
+      }
+    }
+
+    // Attach event listener after DOM is loaded
+    document.addEventListener('DOMContentLoaded', function () {
+      document.getElementById("suggestBtn").addEventListener("click", suggestRecipes);
+    });
+  </script>
+
+</body>
+</html>
